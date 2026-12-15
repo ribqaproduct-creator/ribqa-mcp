@@ -1,25 +1,23 @@
-# Safety Policy
+# Safety policy
 
-Minimum safe policy:
+Minimum rules for an agent that reads the ribqa MCP server.
 
-- `MIN_CONFIDENCE >= 0.80`
-- `MAX_SIGNAL_AGE_SECONDS <= 1800`
 - paper mode before live mode
-- daily loss cap
-- max open positions
-- symbol cooldown
-- idempotency key per signal action
+- a daily loss cap
+- a maximum number of open positions
+- a cooldown per symbol
+- an idempotency key per action
+- a maximum data age, checked against `as_of`, `timestamp` or `data_age_seconds`
 
-## Required Rejections
+## Required rejections
 
-- reject expired signals
-- reject stale signals
-- reject duplicate signal ids
-- reject malformed entries, take-profit levels, or stop-loss values
-- reject unsupported symbols, venues, or routes
-- reject signals below local confidence policy
+- reject data whose `status` is not `ok`
+- reject data older than your maximum age
+- reject duplicate actions (same idempotency key)
+- reject malformed prices, take-profit levels or stop-loss values
+- reject unsupported symbols or venues
 - reject actions that would exceed local risk limits
 
-## Execution Boundary
+## Execution boundary
 
-Sentinel signals are not execution commands. This kit supports read-only listeners and paper-first bot patterns. Any live trading path requires explicit future Sentinel policy support, local operator approval, and separate execution controls owned by the agent operator.
+No tool on this server places, changes or cancels an order. Archived signals, backtests and the "Before you trade" read are research data, not execution commands. A live trading path needs local operator approval and execution controls owned by the agent operator.

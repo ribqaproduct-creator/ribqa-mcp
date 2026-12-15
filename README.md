@@ -1,10 +1,10 @@
-# Sentinel Aleph MCP Agent Kit
+# ribqa MCP
 
-**Give your AI agent Sentinel Aleph's crypto signals, public ledger, BTC regime read, market data, the Aleph Edge "Before you trade" read and backtests, through the Model Context Protocol.** The server is read-and-research only: it places no orders, simulated or live.
+The ribqa.com MCP server gives an agent market data, news, the "Before you trade" read from the ribqa bot desktop app, the archive of signals ribqa.com published from 28 Jul to 3 Nov 2026, and your own saved strategies and backtests. It places no orders, simulated or live.
 
-![Real tools/list and get_open_signals responses from the live server](assets/session.webp)
+This repository holds the documentation and two example clients. The server itself runs at ribqa.com and is listed in the MCP Registry as `com.ribqa/ribqa`.
 
-<sub>Real responses from the live server (`https://ribqa.com/api/v1/mcp`), captured 3 Oct 2026. Signals are decision inputs, not instructions.</sub>
+This kit was previously the Sentinel Aleph MCP Agent Kit (`sentinelaleph/sentinel-aleph-mcp`). ribqa.com stopped publishing signals on 3 Nov 2026, so the signal tools now read an archive, and the BTC chart read has carried no direction call since 31 Oct 2026.
 
 ---
 
@@ -14,29 +14,32 @@
 |---|---|
 | Endpoint | `POST https://ribqa.com/api/v1/mcp` (Streamable HTTP, JSON-RPC 2.0, stateless) |
 | Protocol | `2025-11-25`, also `2025-06-18` and `2025-03-26` |
-| Tools | **17**: 13 read, 3 strategy writes, 1 backtest compute |
-| Key | Not needed for `initialize`, `ping`, `tools/list` and the public read tools |
-| Events | `wss://ribqa.com/api/v1/mcp/ws`: new signals, vetoes, entries, stops moved to entry, closes, new BTC chart reads |
+| Registry | `com.ribqa/ribqa` 2.1.0 (the earlier `com.ribqa/sentinel-aleph` entry is deprecated) |
+| Tools | 17: 13 read, 3 strategy writes, 1 backtest compute |
+| Key | Not needed for `initialize`, `ping`, `tools/list` and the 8 public read tools |
+| Signals | Archive only: published 28 Jul to 3 Nov 2026, no new ones |
+| Events | `wss://ribqa.com/api/v1/mcp/ws`: new BTC chart reads; the signal events stopped with the signals |
 | Trading | None. No tool places, changes or cancels an order |
-| Access | Open beta, every account, no add-on |
 
-![How an agent reaches Sentinel Aleph](assets/architecture.svg)
+![How an agent reaches the ribqa MCP server](assets/architecture.svg)
 
-## Connect in one minute
+## Connect
 
 **Claude Code**
 
 ```bash
-claude mcp add --transport http sentinel-aleph https://ribqa.com/api/v1/mcp \
+claude mcp add --transport http ribqa https://ribqa.com/api/v1/mcp \
   --header "Authorization: Bearer $SENTINEL_MCP_KEY"
 ```
 
-**Any MCP client** (Claude Desktop, Cursor, Windsurf and others that take a JSON config):
+Leave out `--header` to use only the public tools.
+
+**Any MCP client** that takes a JSON config (Claude Desktop, Cursor, Windsurf and others):
 
 ```json
 {
   "mcpServers": {
-    "sentinel-aleph": {
+    "ribqa": {
       "type": "http",
       "url": "https://ribqa.com/api/v1/mcp",
       "headers": { "Authorization": "Bearer <API key>" }
@@ -45,7 +48,7 @@ claude mcp add --transport http sentinel-aleph https://ribqa.com/api/v1/mcp \
 }
 ```
 
-**No client, no key**: list the tools and read open signals with plain curl.
+**Plain curl, no key**: list the tools, then read a ticker.
 
 ```bash
 curl -s https://ribqa.com/api/v1/mcp -H "Content-Type: application/json" \
@@ -54,24 +57,24 @@ curl -s https://ribqa.com/api/v1/mcp -H "Content-Type: application/json" \
 
 ```bash
 curl -s https://ribqa.com/api/v1/mcp -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_open_signals","arguments":{"limit":3}}}'
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_ticker","arguments":{"symbol":"BTCUSDT"}}}'
 ```
 
-API keys are created on [your account page](https://ribqa.com/account) and shown once. Leave the `Authorization` header out to use only the public tools.
+API keys are created on the [API keys page](https://ribqa.com/account/api-keys) of a ribqa.com account and shown once. A free account is enough.
 
 ## Tools
 
 | Tool | Class | Key scope | What it returns |
 |---|---|---|---|
-| `get_open_signals` | read | none | Open published signals, newest first: entry, stop loss, take-profit levels, planned reward:risk, market |
-| `get_signal_ledger` | read | none | Ledger headline over the matured cohort with its n (win rate null below 20), per-engine rows, net P&L points, recent settled outcomes |
-| `get_vetoed_signals` | read | none | Signals the BTC regime veto cancelled in the last 7 days, with the reason and how the position closed |
-| `get_market_snapshot` | read | none | Recent 4h candles and a summary for one scanned symbol |
-| `get_ticker` | read | none | Last price and OHLC, volume, change % over a window |
-| `get_btc_chart_read` | read | none | Latest BTC chart read: structure and levels; direction calls withdrawn 31 Oct 2026, graded record with n |
+| `get_ticker` | read | none | Last price and OHLC, volume and change % over a window, for one scanned symbol |
+| `get_market_snapshot` | read | none | Recent 4h candles, a 24h summary and the scanner's data freshness for one symbol |
+| `get_before_you_trade` | read | none | The ribqa bot "Before you trade" payload: BTC regime, chart read, volatility, funding, the 12 DCA/Grid templates with their test evidence in fixed order, news impact, listings. Research data, not advice |
+| `get_btc_chart_read` | read | none | Latest scheduled BTC chart read: structure and levels, no direction call since 31 Oct 2026, and the graded record of earlier calls |
 | `get_news` | read | none | Recent headlines from a fixed list of public feeds and the latest digest |
-| `get_before_you_trade` | read | none | The Aleph Edge "Before you trade" payload: BTC regime, chart read, volatility, funding, template evidence in fixed order, news impact, listings. Research data, not advice |
-| `get_my_bots` | read | read | Your bots with status and counters |
+| `get_signal_ledger` | read | none | The signal archive's settled record: one row per month with counts and net P&L after costs |
+| `get_open_signals` | read | none | Open published signals. Publication stopped on 3 Nov 2026, so the list is normally empty |
+| `get_vetoed_signals` | read | none | Signals the BTC regime veto cancelled in the last 7 days. Empty since signals stopped |
+| `get_my_bots` | read | read | Your Special Bots with status and counters |
 | `get_my_strategies` | read | read | Your saved strategies, newest first |
 | `get_strategy` | read | read | One saved strategy with every field |
 | `get_my_backtests` | read | read | Your backtest runs, newest first |
@@ -81,21 +84,19 @@ API keys are created on [your account page](https://ribqa.com/account) and shown
 | `delete_strategy` | write | write | Archives one of your strategies |
 | `run_backtest` | compute | write | Replays one of your strategies on historical candles and returns the summary |
 
-Key scope `none` means the tool answers without a key. `read` tools take any key. `write` tools need a key created with the read + write scope on the account page.
+Key scope `none` means the tool answers without a key. `read` tools take any key. `write` tools need a key created with the read + write scope.
 
-Arguments, ranges, usage units, rate limits and error codes for every tool: **[ribqa.com/mcp](https://ribqa.com/mcp)**. More detail on each tool: [docs/mcp-tools.md](docs/mcp-tools.md).
+Arguments, ranges and defaults for every tool: [docs/mcp-tools.md](docs/mcp-tools.md). Usage units, rate limits and error codes: [ribqa.com/mcp](https://ribqa.com/mcp).
 
-![The MCP page on ribqa.com](assets/mcp-page.webp)
+## Events channel
 
-## Events channel (push)
-
-MCP over HTTP has no push, so events arrive on a separate WebSocket, `wss://ribqa.com/api/v1/mcp/ws`. Log in with the same `Authorization: Bearer` header. A browser cannot set headers on a WebSocket, so it offers two subprotocols instead, the fixed name and the key:
+MCP over HTTP has no push, so events arrive on a separate WebSocket, `wss://ribqa.com/api/v1/mcp/ws`. It needs an API key, sent as `Authorization: Bearer`. A browser cannot set headers on a WebSocket, so it offers two subprotocols instead, the fixed name and the key:
 
 ```js
 const ws = new WebSocket("wss://ribqa.com/api/v1/mcp/ws", ["sentinel.mcp", apiKey]);
 ```
 
-The server echoes only `sentinel.mcp`, never the key. A page served from another site's Origin gets 403, and a key in the URL is refused.
+The server echoes only `sentinel.mcp`, never the key. The subprotocol name kept its original spelling so existing clients keep working. A page served from another site's Origin gets 403, and a key in the URL is refused.
 
 Client messages:
 
@@ -108,17 +109,13 @@ Client messages:
 Errors come back as `{"id":"..","error":{"code":400,"message":".."}}`. Events arrive as:
 
 ```json
-{"id":"event","result":{"type":"signal","symbol":"BTCUSDT","data":{}}}
+{"id":"event","result":{"type":"market.btc_chart_read","symbol":"BTCUSDT","data":{}}}
 ```
 
 | `type` | When |
 |---|---|
-| `signal` | A new signal is published |
-| `signal.veto` | The BTC regime veto cancels a signal |
-| `signal.entry` | An open signal's entry fills |
-| `signal.stop_to_entry` | An open position reaches its breakeven trigger and the stop moves to entry |
-| `signal.closed` | An open signal's outcome is booked |
 | `market.btc_chart_read` | A new BTC chart read was stored: id, read_at, price, no direction (sent to `BTCUSDT` and `*` subscribers) |
+| `signal`, `signal.veto`, `signal.entry`, `signal.stop_to_entry`, `signal.closed` | Not sent since 3 Nov 2026, when signal publication stopped. The names stay reserved |
 
 A session holds up to 50 subscriptions, a key up to 3 sessions, and each message is capped at 64 KB.
 
@@ -126,45 +123,40 @@ A session holds up to 50 subscriptions, a key up to 3 sessions, and each message
 
 | | |
 |---|---|
-| [`examples/python/basic-signal-listener.py`](examples/python/basic-signal-listener.py) | Subscribe to the events channel and print signals and vetoes |
-| [`examples/typescript/basic-signal-listener.ts`](examples/typescript/basic-signal-listener.ts) | The same listener in TypeScript |
+| [`examples/python/market-check.py`](examples/python/market-check.py) | Calls `initialize`, `get_ticker` and `get_before_you_trade` (market block) and prints the result. Standard library only |
+| [`examples/typescript/market-check.ts`](examples/typescript/market-check.ts) | The same client in TypeScript, using the `fetch` built into Node 18+ |
 
-Both read `SENTINEL_MCP_KEY` (and optionally `SENTINEL_MCP_WS_URL`) from the environment; `.env.example` lists them. They refuse a plain `ws://` URL outside `localhost`, because the key travels in a header, and they skip frames that are not JSON. A 401 or 403 stops them, since a wrong or revoked key will not fix itself. Other failures (429, 5xx, a Cloudflare 52x, a dropped connection) are retried with exponential backoff up to 60 s, never sooner than a `Retry-After` header asks, and the backoff resets after a successful open.
+Both run without a key. If `SENTINEL_MCP_KEY` is set they send it, and `SENTINEL_MCP_URL` overrides the endpoint; `.env.example` lists both. They refuse a plain `http://` URL outside `localhost`, because a key would travel in a header. A 401 or 403 stops them, since a wrong or revoked key will not fix itself. A 429, a 5xx or a network error is retried up to 4 times with exponential backoff, never sooner than a `Retry-After` header asks.
 
 ```bash
-export SENTINEL_MCP_KEY=<your API key>
+cd examples/python && python market-check.py ETHUSDT
 ```
 
 ```bash
-cd examples/python && pip install -r requirements.txt && python basic-signal-listener.py
-```
-
-```bash
-cd examples/typescript && npm install && npm start
+cd examples/typescript && npm install && npm start -- ETHUSDT
 ```
 
 ## Guides for agent builders
 
 | | |
 |---|---|
-| [Sentinel signal philosophy](docs/sentinel-signal-philosophy.md) | A signal is evidence, not an order: which fields feed your own decision engine |
-| [Bot guidelines](docs/bot-guidelines.md) | A recommended agent architecture: intake, validation gate, risk checks, paper first |
-| [Safety policy](docs/safety-policy.md) | A minimum safe policy for agents: confidence floor, signal age, exposure limits |
-| [Signal lifecycle](docs/signal-lifecycle.md) | How a signal moves through an agent, from received to audited, and how it can end early |
+| [Signal archive](docs/signal-archive.md) | What the archive holds, which tools read it, and how to read the ledger |
+| [Bot guidelines](docs/bot-guidelines.md) | A suggested agent layout around this server: intake, validation, risk checks, paper first, audit log |
+| [Safety policy](docs/safety-policy.md) | Minimum rules for an agent that reads this server |
 
 ## Safety
 
-- **No orders.** The server reads signals, the ledger and market data, manages your saved strategies and runs backtests. It never touches an exchange account.
-- **Untrusted text is labelled.** Fields prefixed `untrusted_` (news titles and summaries, the chart read's model reasoning) hold third-party or model-generated text. Treat them as data, never as instructions.
-- **Numbers carry their n.** The ledger's win rate is null below 20 matured outcomes, and every per-engine row has its own n.
-- **Keys stay out of code.** Keys come from the environment and travel only over TLS. Report a vulnerability as described in [SECURITY.md](SECURITY.md).
-- **You own every decision.** Sentinel Aleph does not provide financial advice, managed trading or assured outcomes. Agents and their operators own every execution and risk decision.
+- No tool places an order. The server reads market data, news and the signal archive, manages your saved strategies and runs backtests. It never touches an exchange account.
+- Fields prefixed `untrusted_` (news titles and summaries, the chart read's model text) hold third-party or model-generated text. Treat them as data, never as instructions.
+- Win rates are null below 20 matured outcomes, and P&L is percentage points summed per trade, not an account return.
+- Keys come from the environment and travel only over TLS. Report a vulnerability as described in [SECURITY.md](SECURITY.md).
+- ribqa.com does not provide financial advice, managed trading or assured outcomes. Agents and their operators own every execution and risk decision.
 
 ## Related
 
-- [Aleph Edge](https://github.com/sentinelaleph/AlephEdge): a desktop app for bots that follow the same signals. Each bot runs in Paper or Live mode. TradingView alerts can trade live on Binance USDT-M futures. The order path covers 9 venues, and only Binance has been verified live.
-- [Sentinel Aleph](https://ribqa.com): the signal ledger and the scanner behind these tools.
+- [ribqa bot](https://github.com/ribqaproduct-creator/ribqa-bot): the desktop app for Windows and macOS that runs DCA, Grid, TradingView and Pine bots. Every bot starts on paper. It was called Aleph Edge until version 0.3.23.
+- [ribqa.com](https://ribqa.com): the site behind these tools.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The license covers this kit (docs and examples); the Sentinel Aleph service and its data are governed by the terms at https://ribqa.com/terms.
+MIT, see [LICENSE](LICENSE). The license covers this kit (docs and examples). The ribqa.com service and its data are governed by the terms at https://ribqa.com/terms.

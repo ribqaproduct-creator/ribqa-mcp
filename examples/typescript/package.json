@@ -1,16 +1,16 @@
 {
-  "name": "sentinel-mcp-agent-examples",
+  "name": "ribqa-mcp-examples",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "start": "tsx basic-signal-listener.ts"
-  },
-  "dependencies": {
-    "ws": "^8.18.0"
+    "start": "tsx market-check.ts"
   },
   "devDependencies": {
-    "@types/ws": "^8.5.13",
+    "@types/node": "^22.20.8",
     "tsx": "^4.23.15",
     "typescript": "^5.8.0"
   }
