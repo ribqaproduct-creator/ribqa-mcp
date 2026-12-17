@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="t d">
   <title id="t">How an agent reaches the ribqa MCP server</title>
-  <desc id="d">Your agent calls the MCP server over HTTPS with JSON-RPC and listens on a separate WebSocket for events. The server reads market data, news and the signal archive, manages your strategies and backtests, and places no orders.</desc>
+  <desc id="d">Your agent calls the MCP server over HTTPS with JSON-RPC and listens on a separate WebSocket for events. The server reads market data and news, manages your strategies and backtests, and places no orders.</desc>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0 0 10 5 0 10z" fill="#62b4e5"/>
@@ -23,7 +23,7 @@
     <text x="522" y="96" text-anchor="middle" fill="#f4f8ff" font-size="20" font-weight="700">ribqa MCP</text>
     <text x="522" y="120" text-anchor="middle" fill="#8fa3bf" font-size="13" font-family="Consolas, monospace">ribqa.com/api/v1/mcp</text>
     <rect x="412" y="140" width="220" height="30" rx="6" fill="rgba(61,217,160,0.12)"/>
-    <text x="522" y="160" text-anchor="middle" fill="#3dd9a0" font-size="14">13 read tools</text>
+    <text x="522" y="160" text-anchor="middle" fill="#3dd9a0" font-size="14">10 read tools</text>
     <rect x="412" y="178" width="220" height="30" rx="6" fill="rgba(246,188,83,0.12)"/>
     <text x="522" y="198" text-anchor="middle" fill="#f6bc53" font-size="14">3 strategy writes</text>
     <rect x="412" y="216" width="220" height="30" rx="6" fill="rgba(98,180,229,0.14)"/>
@@ -35,8 +35,8 @@
     <text x="840" y="136" text-anchor="middle" fill="#f4f8ff" font-size="18" font-weight="700">ribqa.com data</text>
     <text x="840" y="166" text-anchor="middle" fill="#8fa3bf" font-size="14">Candles · news</text>
     <text x="840" y="188" text-anchor="middle" fill="#8fa3bf" font-size="14">BTC regime · levels</text>
-    <text x="840" y="210" text-anchor="middle" fill="#8fa3bf" font-size="14">Signal archive</text>
-    <text x="840" y="232" text-anchor="middle" fill="#8fa3bf" font-size="14">Your strategies</text>
+    <text x="840" y="210" text-anchor="middle" fill="#8fa3bf" font-size="14">Your strategies</text>
+    <text x="840" y="232" text-anchor="middle" fill="#8fa3bf" font-size="14">Your backtests</text>
 
     <!-- arrows -->
     <line x1="268" y1="150" x2="382" y2="150" stroke="#62b4e5" stroke-width="2" marker-end="url(#a)"/>

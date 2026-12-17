@@ -20,4 +20,4 @@ Minimum rules for an agent that reads the ribqa MCP server.
 
 ## Execution boundary
 
-No tool on this server places, changes or cancels an order. Archived signals, backtests and the "Before you trade" read are research data, not execution commands. A live trading path needs local operator approval and execution controls owned by the agent operator.
+No tool on this server places, changes or cancels an order. Backtests and the "Before you trade" read are research data, not execution commands. A live trading path needs local operator approval and execution controls owned by the agent operator.
